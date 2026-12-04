@@ -39,10 +39,19 @@ cd numerical-lab
 open index.html   # or just double-click the file
 ```
 
+## Deploy your own copy on Render (free)
+
+The app is a single static page, so it runs on a free Render **Static Site** (no sleep, no credit card):
+
+1. Open [render.com/deploy?repo=https://github.com/SimaKogan/numerical-lab](https://render.com/deploy?repo=https://github.com/SimaKogan/numerical-lab) and sign in with GitHub.
+2. Confirm the blueprint from `render.yaml` and press **Apply**.
+3. After about a minute the site is live at `https://numerical-lab.onrender.com` (or a similar name if it is taken).
+
 ## Project structure
 
 ```
 index.html        the whole app: markup, styles and code in one file
+render.yaml       Render Blueprint (free static hosting)
 docs/             README screenshot
 ```
 
