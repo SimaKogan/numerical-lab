@@ -12,9 +12,9 @@ A switch in the top-right corner changes every explanation and every step captio
 
 | Level | Style |
 |-------|-------|
-| 🧸 Age 5 | everyday analogies, no formulas |
-| 🎒 Age 15 | the idea of the method in plain words |
-| 🎓 Student | formulas, error estimates, convergence conditions |
+| Intuitive | everyday analogies, no formulas |
+| Conceptual | the idea and the algorithm in plain words, typical pitfalls |
+| Formal | theorems, formulas, error estimates, convergence conditions |
 
 ## Topics and methods
 
@@ -55,7 +55,7 @@ render.yaml       Render Blueprint (free static hosting)
 docs/             README screenshot
 ```
 
-Function input accepts `x`, `+ - * / ^`, `sin cos tan atan exp sqrt abs ln lg pi e`, for example `x^4-x^3-2*x^2+3*x-3`. The interface is in Russian.
+Function input accepts `x`, `+ - * / ^`, `sin cos tan ctg asin acos atan exp sqrt abs ln lg pi e`, decimal comma or point, scientific notation (`1e-3`) and implicit products (`2x`, `x(x+1)`), for example `x^4-x^3-2*x^2+3*x-3`. The app warns when a method diverges or its conditions are violated. The interface is in Russian.
 
 ## Background
 
