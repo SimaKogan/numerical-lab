@@ -255,7 +255,7 @@ function integRun(md){
  if(!(a<b)){NG={};o.textContent='Нужно a<b.';return}
  const P=panels(f,a,b,n,m),I=sm(P),I2=sm(panels(f,a,b,2*n,m)),Ie=sm(panels(f,a,b,400,'gau'));
  const pr={rect:2,trap:2,simp:4,n38:4,gau:6,cheb:6}[m],rg=Math.abs(I-I2)/(2**pr-1);
- NG={f,a,b,P,ys:[],m,msg:`I ≈ ${fm(I)} · эталон (Гаусс, 400 частей) ≈ ${fm(Ie)} · фактическая погрешность ${fm(Math.abs(I-Ie))} · оценка по Рунге |Iₙ−I₂ₙ|/(2ᵖ−1) = ${fm(rg)} (p=${pr})`};
+ NG={f,a,b,P,ys:[],m,msg:`I ≈ ${fm(I)} · эталон (Гаусс, 400 частей) ≈ ${fm(Ie)} · погрешность Iₙ ≈ ${fm(Math.abs(I-Ie))} · I₂ₙ ≈ ${fm(I2)}, его погрешность ≈ ${fm(Math.abs(I2-Ie))} · оценка Рунге для I₂ₙ: |Iₙ−I₂ₙ|/(2ᵖ−1) = ${fm(rg)} (p=${pr})`};
  if(!isFinite(I)||!isFinite(Ie)||Array.from({length:201},(_,i)=>f(a+(b-a)*i/200)).some(v=>!isFinite(v)||Math.abs(v)>1e8))WN('n',[['В некоторых местах функция «ломается» (делится на ноль или не существует). Площадь так не посчитать.','В узлах функция не определена или бесконечна (например, 1/x в точке 0): квадратурные формулы неприменимы, нужна замена переменной или другой метод.','f не ограничена или не определена на [a;b]: оценки остатка (через f″, f⁽⁴⁾) теряют смысл; результат недостоверен.']]);
  ST.n.set(n,md==0?1:md)}
 function integDraw(i){
@@ -371,19 +371,22 @@ function eqRun(md){
   if(/^0\.1 0\.6815/.test(V('i_p'))){$('#i_p').value=TB2;$('#i_xs').value='0.5';return eqRun(md)}
   o.textContent='Для этих формул нужны равноотстоящие узлы (не меньше 3).';ST.i.set(1,0);return}
  const d=[ys.slice()];for(let j=1;j<n;j++)d[j]=d[j-1].slice(1).map((v,i)=>d[j-1][i+1]-d[j-1][i]);
- const fl=Math.floor((xv-xs[0])/h+1e-9),mid=Math.min(n-1,Math.max(0,m=='be'?Math.min(n-2,fl):m=='gm'?Math.ceil((xv-xs[0])/h-1e-9):m=='gp'?fl:Math.round((xv-xs[0])/h))),x0=xs[mid];
+ const fl=Math.floor((xv-xs[0])/h+1e-9);let mid=Math.min(n-1,Math.max(0,m=='be'?Math.min(n-2,fl):m=='gm'?Math.ceil((xv-xs[0])/h-1e-9):m=='gp'?fl:Math.round((xv-xs[0])/h))),x0=xs[mid];
  const c=s=>(s%2?1:-1)*Math.ceil(s/2),fa=j=>{let r=1;for(let i=2;i<=j;i++)r*=i;return r},Dd=(j,i)=>((d[j]||[])[mid+i])??NaN;
  const term=(j,t)=>{let p=1,v;
   if(m=='gp'||m=='gm'){const g=m=='gp'?1:-1;for(let s=0;s<j;s++)p*=t-g*c(s);v=Dd(j,m=='gp'?-(j>>1):-Math.ceil(j/2))}
   else if(m=='st'){const k=j>>1;if(j%2){for(let i=1;i<=k;i++)p*=t*t-i*i;p*=t;v=(Dd(j,-k-1)+Dd(j,-k))/2}else{if(k){p=t*t;for(let i=1;i<k;i++)p*=t*t-i*i}v=Dd(j,-k)}}
   else{const k=j>>1;for(let i=1-k;i<=k;i++)p*=t-i;if(j%2){p*=t-.5;v=Dd(j,-k)}else v=(Dd(j,-k)+Dd(j,1-k))/2}
   return p/fa(j)*v};
- const tv=(xv-x0)/h;let K=0;while(K<n&&isFinite(term(K,tv)))K++;
+ const cnt=()=>{const t=(xv-x0)/h;let k=0;while(k<n&&isFinite(term(k,t)))k++;return k};
+ if(m=='st'||m=='be'){let bm=mid,bk=cnt();for(const cd of [mid-1,mid+1]){if(cd<0||cd>(m=='be'?n-2:n-1))continue;mid=cd;x0=xs[cd];const k=cnt();if(k>bk){bk=k;bm=cd}}mid=bm;x0=xs[bm]}
+ const tv=(xv-x0)/h;const K=cnt();
  const pt=(k,x)=>{const t=(x-x0)/h;let s=0;for(let j=0;j<=k;j++)s+=term(j,t);return s},sp=xs[n-1]-xs[0];
  if(K<1){o.textContent='Точка x* вне таблицы.';ST.i.set(1,0);return}
  IP={n:K,xs,ys,m,xv,nw:pt,xr:[xs[0]-sp*.08,xs[n-1]+sp*.08]};
  const wr=m=='be'&&(tv<.2||tv>.8)?' · Бессель точнее при 0,25≤t≤0,75':m=='st'&&Math.abs(tv)>.6?' · Стирлинг точнее при |t|≲0,5':'';
- o.innerHTML=tbl(['xₖ','f',...d.slice(1).map((_,j)=>'Δ'+(j+1)+'f')],xs.map((x,i)=>[x,...d.map(c=>c[i]===undefined?'':c[i])]))+`<div class="res">P(${fm(xv)}) ≈ ${fm(pt(K-1,xv))} · x₀=${fm(x0)}, h=${fm(h)}, t=${fm(tv)}, членов: ${K}${wr}</div>`;ST.i.set(K,md==0?1:md)}
+ const tr=(m=='st'||m=='be')&&K<n?` · ⚠ использовано ${K} членов из ${n}: x* близко к краю таблицы, центральная формула усечена и может быть неточной — для сравнения возьмите Лагранжа или Ньютона`:'';
+ o.innerHTML=tbl(['xₖ','f',...d.slice(1).map((_,j)=>'Δ'+(j+1)+'f')],xs.map((x,i)=>[x,...d.map(c=>c[i]===undefined?'':c[i])]))+`<div class="res">P(${fm(xv)}) ≈ ${fm(pt(K-1,xv))} · x₀=${fm(x0)}, h=${fm(h)}, t=${fm(tv)}, членов: ${K}${wr}${tr}</div>`;ST.i.set(K,md==0?1:md)}
 /* ---------- теория погрешностей ---------- */
 let ER={};
 function errRun(md){
